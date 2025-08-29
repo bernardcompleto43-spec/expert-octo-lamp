@@ -1,0 +1,45 @@
+name: 🚀 IEM Syndicate — SKALE Deploy
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      # 1. Checkout repo
+      - name: 📥 Checkout
+        uses: actions/checkout@v3
+
+      # 2. Setup Python
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.11'
+
+      # 3. Install dependencies
+      - name: 📦 Install deps
+        run: |
+          pip install web3 py-solc-x
+
+      # 4. Create .env (from GitHub Secrets)
+      - name: 🔑 Set environment
+        run: |
+          echo "SKALE_RPC=${{ secrets.SKALE_RPC }}" >> $GITHUB_ENV
+          echo "DEPLOYER_KEY=${{ secrets.DEPLOYER_KEY }}" >> $GITHUB_ENV
+          echo "SKALE_CHAIN_ID=${{ secrets.SKALE_CHAIN_ID }}" >> $GITHUB_ENV
+
+      # 5. Run Syndicate Deployer
+      - name: 🚀 Deploy Contract
+        run: |
+          python iem_syndicate.py deploy
+
+      # 6. Persist memory artifact
+      - name: 🗄 Save Deployment Memory
+        uses: actions/upload-artifact@v3
+        with:
+          name: iem-memory
+          path: iem_memory.json
